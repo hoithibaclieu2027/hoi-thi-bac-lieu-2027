@@ -1,51 +1,118 @@
-<!DOCTYPE html>
+ <!DOCTYPE html>
 <html lang="vi">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Hội thi Bạc Liêu 2027</title>
 <style>
-body {
-  background: linear-gradient(135deg,#780008,#c41620);
-  color: #ffe18a;
-  font-family: Arial,sans-serif;
-  text-align: center;
-  padding: 25px;
-  min-height: 100vh;
-  box-sizing: border-box;
-  margin: 0;
-}
-h1 {font-size: 42px;}
-h2 {line-height: 1.5;}
-button {
-  display: block;
-  width: 100%;
-  max-width: 450px;
-  margin: 15px auto;
-  padding: 22px;
-  background: #fff5dc;
-  color: #990000;
-  border: 2px solid #e5b94c;
-  border-radius: 12px;
-  font-size: 18px;
-  font-weight: bold;
-}
-footer {
-  margin-top: 35px;
-  font-size: 13px;
-}
+*{box-sizing:border-box}
+body{margin:0;padding:24px;background:linear-gradient(135deg,#780008,#bd1522);color:#ffe18a;font-family:Arial,sans-serif;text-align:center;min-height:100vh}
+h1{font-size:42px;margin:20px 0}
+h2{font-size:21px;line-height:1.5}
+.panel{max-width:500px;margin:24px auto;padding:20px;background:#ffffff12;border:1px solid #ffe18a;border-radius:16px}
+button,input{display:block;width:100%;max-width:450px;margin:12px auto;padding:15px;border:0;border-radius:9px;font-size:16px}
+button{background:#ffe18a;color:#85000b;font-weight:bold;cursor:pointer}
+input{background:white;color:#222}
+#status{line-height:1.6}
+footer{margin-top:30px;font-size:13px}
+[hidden]{display:none!important}
 </style>
 </head>
 <body>
 <h3>ĐẢNG ỦY PHƯỜNG BẠC LIÊU</h3>
 <h1>HỘI THI</h1>
 <h2>TÌM HIỂU LỊCH SỬ ĐẢNG BỘ TỈNH CÀ MAU NĂM 2027</h2>
-<hr>
-<p>HỆ THỐNG THI ĐIỆN TỬ</p>
-<button onclick="alert('Chức năng đang thiết lập')">⚙️ BAN TỔ CHỨC</button>
-<button onclick="alert('Chức năng đang thiết lập')">📱 THÍ SINH</button>
-<button onclick="alert('Chức năng đang thiết lập')">🖥️ MÀN HÌNH TRÌNH CHIẾU</button>
-<button onclick="alert('Chức năng đang thiết lập')">🔔 CHUÔNG ĐIỆN TỬ</button>
+<div class="panel" id="home">
+<h3>HỆ THỐNG THI ĐIỆN TỬ</h3>
+<button id="admin">BAN TỔ CHỨC</button>
+<button class="pending">THÍ SINH</button>
+<button class="pending">MÀN HÌNH TRÌNH CHIẾU</button>
+<button class="pending">CHUÔNG ĐIỆN TỬ</button>
+</div>
+<div class="panel" id="login" hidden>
+<h3>ĐĂNG NHẬP BAN TỔ CHỨC</h3>
+<input id="email" type="email" placeholder="Email quản trị">
+<input id="password" type="password" placeholder="Mật khẩu">
+<button id="signIn">ĐĂNG NHẬP</button>
+<button id="back">QUAY LẠI</button>
+</div>
+<div class="panel" id="dashboard" hidden>
+<h3>TRANG QUẢN TRỊ HỘI THI</h3>
+<p>Đăng nhập thành công</p>
+<button id="test">KIỂM TRA CƠ SỞ DỮ LIỆU</button>
+<button id="logout">ĐĂNG XUẤT</button>
+</div>
+<p id="status">Đang khởi tạo hệ thống...</p>
 <footer>BAN TỔ CHỨC HỘI THI - 2027</footer>
+<script type="module">
+import {initializeApp} from "https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js";
+import {getAuth,signInWithEmailAndPassword,signOut,onAuthStateChanged} from "https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js";
+import {getDatabase,ref,get,set} from "https://www.gstatic.com/firebasejs/11.10.0/firebase-database.js";
+
+const firebaseConfig={
+apiKey:"AIzaSyALhRTZXdlHdW0hWePHZLDcJBXohLIx9BM",
+authDomain:"hoi-thi-bac-lieu-2027.firebaseapp.com",
+databaseURL:"https://hoi-thi-bac-lieu-2027-default-rtdb.firebaseio.com",
+projectId:"hoi-thi-bac-lieu-2027",
+storageBucket:"hoi-thi-bac-lieu-2027.firebasestorage.app",
+messagingSenderId:"9960776608",
+appId:"1:9960776608:web:94893d45b8d52a2dc23ac5"
+};
+
+const app=initializeApp(firebaseConfig);
+const auth=getAuth(app);
+const db=getDatabase(app);
+const adminUID="biL4iSccVgVWHVHmR7wJe6pt4Jk2";
+const el=id=>document.getElementById(id);
+const status=msg=>el("status").textContent=msg;
+function show(page){
+["home","login","dashboard"].forEach(id=>{
+el(id).hidden=id!==page;
+});
+}
+el("admin").onclick=()=>{
+show(auth.currentUser?.uid===adminUID?"dashboard":"login");
+};
+el("back").onclick=()=>show("home");
+document.querySelectorAll(".pending").forEach(b=>{
+b.onclick=()=>status("Chức năng đang được hoàn thiện.");
+});
+el("signIn").onclick=async()=>{
+try{
+status("Đang đăng nhập...");
+const result=await signInWithEmailAndPassword(auth,el("email").value.trim(),el("password").value);
+el("password").value="";
+if(result.user.uid!==adminUID){
+await signOut(auth);
+status("Tài khoản không có quyền quản trị.");
+return;
+}
+show("dashboard");
+status("Đăng nhập thành công!");
+}catch(e){
+status("Không đăng nhập được: "+e.code);
+}
+};
+el("test").onclick=async()=>{
+try{
+if(auth.currentUser?.uid!==adminUID)return;
+const path=ref(db,"systemTest");
+await set(path,{status:"ok",time:Date.now()});
+const result=await get(path);
+status(result.exists()?"Kết nối Firebase thành công!":"Chưa đọc được dữ liệu.");
+}catch(e){
+status("Lỗi cơ sở dữ liệu: "+e.message);
+}
+};
+el("logout").onclick=async()=>{
+await signOut(auth);
+show("home");
+status("Đã đăng xuất.");
+};
+onAuthStateChanged(auth,user=>{
+show(user?.uid===adminUID?"dashboard":"home");
+status(user?.uid===adminUID?"Đã đăng nhập quản trị.":"Hệ thống sẵn sàng đăng nhập.");
+});
+</script>
 </body>
 </html>
