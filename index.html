@@ -1,20 +1,28 @@
- <!DOCTYPE html>
+
+<!DOCTYPE html>
 <html lang="vi">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Hội thi Bạc Liêu 2027</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;padding:24px;background:linear-gradient(135deg,#780008,#bd1522);color:#ffe18a;font-family:Arial,sans-serif;text-align:center;min-height:100vh}
-h1{font-size:42px;margin:20px 0}
+body{margin:0;background:linear-gradient(135deg,#780008,#bd1522);color:#ffe18a;font-family:Arial,sans-serif;text-align:center;padding:20px;min-height:100vh}
+h1{font-size:46px;margin:20px 0}
 h2{font-size:21px;line-height:1.5}
-.panel{max-width:500px;margin:24px auto;padding:20px;background:#ffffff12;border:1px solid #ffe18a;border-radius:16px}
-button,input{display:block;width:100%;max-width:450px;margin:12px auto;padding:15px;border:0;border-radius:9px;font-size:16px}
+.panel{max-width:1000px;margin:24px auto;padding:20px;background:#ffffff12;border:1px solid #ffe18a;border-radius:16px}
+button,input,textarea,select{width:100%;padding:14px;margin:7px 0;border:0;border-radius:9px;font-size:16px}
 button{background:#ffe18a;color:#85000b;font-weight:bold;cursor:pointer}
-input{background:white;color:#222}
-#status{line-height:1.6}
-footer{margin-top:30px;font-size:13px}
+button:disabled{opacity:.5}
+input,textarea,select{background:white;color:#222}
+textarea{min-height:100px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.tile{min-height:100px;font-size:16px}
+.symbol{display:block;font-size:28px;margin-bottom:8px}
+.item{padding:12px;margin:10px 0;border:1px solid #ffffff55;border-radius:8px;text-align:left;overflow-wrap:anywhere}
+.small{font-size:14px}
+#status{line-height:1.6;overflow-wrap:anywhere}
+footer{margin:30px 0;font-size:13px}
 [hidden]{display:none!important}
 </style>
 </head>
@@ -22,34 +30,83 @@ footer{margin-top:30px;font-size:13px}
 <h3>ĐẢNG ỦY PHƯỜNG BẠC LIÊU</h3>
 <h1>HỘI THI</h1>
 <h2>TÌM HIỂU LỊCH SỬ ĐẢNG BỘ TỈNH CÀ MAU NĂM 2027</h2>
-<div class="panel" id="home">
+
+<section class="panel" id="home">
 <h3>HỆ THỐNG THI ĐIỆN TỬ</h3>
 <button id="admin">BAN TỔ CHỨC</button>
 <button class="pending">THÍ SINH</button>
 <button class="pending">MÀN HÌNH TRÌNH CHIẾU</button>
 <button class="pending">CHUÔNG ĐIỆN TỬ</button>
-</div>
-<div class="panel" id="login" hidden>
+</section>
+
+<section class="panel" id="login" hidden>
 <h3>ĐĂNG NHẬP BAN TỔ CHỨC</h3>
 <input id="email" type="email" placeholder="Email quản trị">
 <input id="password" type="password" placeholder="Mật khẩu">
 <button id="signIn">ĐĂNG NHẬP</button>
 <button id="back">QUAY LẠI</button>
+</section>
+
+<section class="panel" id="dashboard" hidden>
+<h2>TRUNG TÂM ĐIỀU HÀNH HỘI THI</h2>
+<p id="connection">Đang kết nối...</p>
+<div class="grid">
+<button class="tile" id="openPlayers"><span class="symbol">👥</span>QUẢN LÝ THÍ SINH</button>
+<button class="tile" id="openQuestions"><span class="symbol">📚</span>NGÂN HÀNG CÂU HỎI</button>
+<button class="tile pending"><span class="symbol">📝</span>VÒNG SƠ LOẠI</button>
+<button class="tile pending"><span class="symbol">🏆</span>VÒNG CHUNG KẾT</button>
+<button class="tile pending"><span class="symbol">🔔</span>CHUÔNG ĐIỆN TỬ</button>
+<button class="tile pending"><span class="symbol">⏱️</span>ĐỒNG HỒ ĐẾM NGƯỢC</button>
+<button class="tile pending"><span class="symbol">🖥️</span>MÀN HÌNH TRÌNH CHIẾU</button>
+<button class="tile pending"><span class="symbol">📊</span>KẾT QUẢ VÀ XẾP HẠNG</button>
+<button class="tile pending"><span class="symbol">📋</span>XUẤT BẢNG ĐIỂM</button>
+<button class="tile" id="test"><span class="symbol">⚙️</span>KIỂM TRA DỮ LIỆU</button>
 </div>
-<div class="panel" id="dashboard" hidden>
-<h3>TRANG QUẢN TRỊ HỘI THI</h3>
-<p>Đăng nhập thành công</p>
-<button id="test">KIỂM TRA CƠ SỞ DỮ LIỆU</button>
 <button id="logout">ĐĂNG XUẤT</button>
-</div>
-<p id="status">Đang khởi tạo hệ thống...</p>
+</section>
+
+<section class="panel" id="players" hidden>
+<h2>QUẢN LÝ THÍ SINH</h2>
+<input id="number" placeholder="Số báo danh">
+<input id="name" placeholder="Họ và tên thí sinh">
+<input id="unit" placeholder="Đảng bộ, chi bộ hoặc đơn vị">
+<button id="addPlayer">LƯU THÍ SINH</button>
+<h3>DANH SÁCH THÍ SINH</h3>
+<p id="playerCount"></p>
+<div id="playerList"></div>
+<button class="return">VỀ TRANG QUẢN TRỊ</button>
+</section>
+
+<section class="panel" id="questions" hidden>
+<h2>NGÂN HÀNG CÂU HỎI</h2>
+<textarea id="question" placeholder="Nội dung câu hỏi"></textarea>
+<input id="a" placeholder="Đáp án A">
+<input id="b" placeholder="Đáp án B">
+<input id="c" placeholder="Đáp án C">
+<input id="d" placeholder="Đáp án D">
+<label>Đáp án đúng</label>
+<select id="correct">
+<option>A</option>
+<option>B</option>
+<option>C</option>
+<option>D</option>
+</select>
+<button id="addQuestion">LƯU CÂU HỎI</button>
+<h3>DANH SÁCH CÂU HỎI</h3>
+<p id="questionCount"></p>
+<div id="questionList"></div>
+<button class="return">VỀ TRANG QUẢN TRỊ</button>
+</section>
+
+<p id="status" role="status">Đang khởi tạo...</p>
 <footer>BAN TỔ CHỨC HỘI THI - 2027</footer>
+
 <script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js";
 import {getAuth,signInWithEmailAndPassword,signOut,onAuthStateChanged} from "https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js";
-import {getDatabase,ref,get,set} from "https://www.gstatic.com/firebasejs/11.10.0/firebase-database.js";
+import {getDatabase,ref,set,get,push,remove,onValue} from "https://www.gstatic.com/firebasejs/11.10.0/firebase-database.js";
 
-const firebaseConfig={
+const config={
 apiKey:"AIzaSyALhRTZXdlHdW0hWePHZLDcJBXohLIx9BM",
 authDomain:"hoi-thi-bac-lieu-2027.firebaseapp.com",
 databaseURL:"https://hoi-thi-bac-lieu-2027-default-rtdb.firebaseio.com",
@@ -59,59 +116,190 @@ messagingSenderId:"9960776608",
 appId:"1:9960776608:web:94893d45b8d52a2dc23ac5"
 };
 
-const app=initializeApp(firebaseConfig);
+const app=initializeApp(config);
 const auth=getAuth(app);
 const db=getDatabase(app);
-const adminUID="biL4iSccVgVWHVHmR7wJe6pt4Jk2";
+const uid="biL4iSccVgVWHVHmR7wJe6pt4Jk2";
 const el=id=>document.getElementById(id);
-const status=msg=>el("status").textContent=msg;
+const val=id=>el(id).value.trim();
+const msg=text=>el("status").textContent=text;
+const isAdmin=()=>auth.currentUser?.uid===uid;
+const pages=["home","login","dashboard","players","questions"];
+let listeners=[];
+
 function show(page){
-["home","login","dashboard"].forEach(id=>{
-el(id).hidden=id!==page;
+if(["dashboard","players","questions"].includes(page)&&!isAdmin())page="login";
+pages.forEach(id=>el(id).hidden=id!==page);
+window.scrollTo(0,0);
+}
+
+onValue(ref(db,".info/connected"),s=>{
+el("connection").textContent=s.val()?"Firebase: Đã kết nối":"Firebase: Đang chờ kết nối";
+});
+
+function stopListeners(){
+listeners.forEach(fn=>fn());
+listeners=[];
+el("playerList").replaceChildren();
+el("questionList").replaceChildren();
+}
+
+function renderList(container,count,data,kind){
+const box=el(container);
+box.replaceChildren();
+const rows=Object.entries(data||{});
+el(count).textContent="Tổng số: "+rows.length;
+rows.forEach(([key,item],i)=>{
+const div=document.createElement("div");
+div.className="item";
+const title=document.createElement("strong");
+title.textContent=kind==="players"
+?item.number+" - "+item.name
+:(i+1)+". "+item.question;
+div.append(title);
+const detail=document.createElement("p");
+detail.textContent=kind==="players"
+?item.unit
+:["A. "+item.a,"B. "+item.b,"C. "+item.c,"D. "+item.d,"Đáp án đúng: "+item.correct].join("\n");
+detail.style.whiteSpace="pre-line";
+div.append(detail);
+const del=document.createElement("button");
+del.textContent="XÓA";
+del.className="small";
+del.onclick=async()=>{
+if(!isAdmin())return;
+if(!confirm("Bạn có chắc muốn xóa mục này?"))return;
+try{
+await remove(ref(db,kind+"/"+key));
+msg("Đã xóa.");
+}catch(e){msg("Lỗi: "+e.message);}
+};
+div.append(del);
+box.append(div);
 });
 }
-el("admin").onclick=()=>{
-show(auth.currentUser?.uid===adminUID?"dashboard":"login");
-};
+
+function startListeners(){
+stopListeners();
+listeners.push(onValue(ref(db,"players"),s=>{
+renderList("playerList","playerCount",s.val(),"players");
+},e=>msg(e.message)));
+listeners.push(onValue(ref(db,"questions"),s=>{
+renderList("questionList","questionCount",s.val(),"questions");
+},e=>msg(e.message)));
+}
+
+el("admin").onclick=()=>show(isAdmin()?"dashboard":"login");
 el("back").onclick=()=>show("home");
-document.querySelectorAll(".pending").forEach(b=>{
-b.onclick=()=>status("Chức năng đang được hoàn thiện.");
+el("openPlayers").onclick=()=>show("players");
+el("openQuestions").onclick=()=>show("questions");
+
+document.querySelectorAll(".return").forEach(b=>{
+b.onclick=()=>show("dashboard");
 });
+
+document.querySelectorAll(".pending").forEach(b=>{
+b.onclick=()=>msg("Chức năng này chưa được tích hợp.");
+});
+
 el("signIn").onclick=async()=>{
 try{
-status("Đang đăng nhập...");
-const result=await signInWithEmailAndPassword(auth,el("email").value.trim(),el("password").value);
+msg("Đang đăng nhập...");
+const result=await signInWithEmailAndPassword(auth,val("email"),el("password").value);
 el("password").value="";
-if(result.user.uid!==adminUID){
+if(result.user.uid!==uid){
 await signOut(auth);
-status("Tài khoản không có quyền quản trị.");
+msg("Không có quyền quản trị.");
 return;
 }
 show("dashboard");
-status("Đăng nhập thành công!");
-}catch(e){
-status("Không đăng nhập được: "+e.code);
-}
+msg("Đăng nhập thành công!");
+}catch(e){msg("Lỗi đăng nhập: "+e.code);}
 };
-el("test").onclick=async()=>{
+
+el("addPlayer").onclick=async()=>{
+if(!isAdmin())return;
+const number=val("number");
+const name=val("name");
+const unit=val("unit");
+if(!number||!name||!unit){
+msg("Vui lòng nhập đầy đủ thông tin.");
+return;
+}
+if(!/^[0-9]{1,6}$/.test(number)){
+msg("Số báo danh phải gồm 1 đến 6 chữ số.");
+return;
+}
+const button=el("addPlayer");
+button.disabled=true;
+msg("Đang lưu thí sinh...");
 try{
-if(auth.currentUser?.uid!==adminUID)return;
-const path=ref(db,"systemTest");
-await set(path,{status:"ok",time:Date.now()});
-const result=await get(path);
-status(result.exists()?"Kết nối Firebase thành công!":"Chưa đọc được dữ liệu.");
-}catch(e){
-status("Lỗi cơ sở dữ liệu: "+e.message);
+const key=String(Number(number));
+const path=ref(db,"players/"+key);
+if((await get(path)).exists()){
+msg("Số báo danh đã tồn tại.");
+return;
 }
+await set(path,{number,name,unit,score:0});
+["number","name","unit"].forEach(id=>el(id).value="");
+msg("Đã lưu thí sinh thành công!");
+}catch(e){msg("Lỗi: "+e.message);}
+finally{button.disabled=false;}
 };
+
+el("addQuestion").onclick=async()=>{
+if(!isAdmin())return;
+const data={
+question:val("question"),
+a:val("a"),b:val("b"),
+c:val("c"),d:val("d"),
+correct:val("correct")
+};
+if(Object.values(data).some(v=>!v)){
+msg("Vui lòng nhập đầy đủ câu hỏi và đáp án.");
+return;
+}
+const button=el("addQuestion");
+button.disabled=true;
+msg("Đang lưu câu hỏi...");
+try{
+await push(ref(db,"questions"),data);
+["question","a","b","c","d"].forEach(id=>el(id).value="");
+msg("Đã lưu câu hỏi thành công!");
+}catch(e){msg("Lỗi: "+e.message);}
+finally{button.disabled=false;}
+};
+
+el("test").onclick=async()=>{
+if(!isAdmin())return;
+msg("Đang kiểm tra cơ sở dữ liệu...");
+try{
+const time=Date.now();
+const path=ref(db,"systemTest");
+await set(path,{status:"ok",time});
+const s=await get(path);
+msg(s.val()?.time===time
+?"Kết nối Firebase thành công!"
+:"Dữ liệu chưa khớp.");
+}catch(e){msg("Lỗi: "+e.message);}
+};
+
 el("logout").onclick=async()=>{
 await signOut(auth);
 show("home");
-status("Đã đăng xuất.");
+msg("Đã đăng xuất.");
 };
+
 onAuthStateChanged(auth,user=>{
-show(user?.uid===adminUID?"dashboard":"home");
-status(user?.uid===adminUID?"Đã đăng nhập quản trị.":"Hệ thống sẵn sàng đăng nhập.");
+if(user?.uid===uid){
+show("dashboard");
+startListeners();
+msg("Đã đăng nhập quản trị.");
+}else{
+stopListeners();
+show("home");
+msg("Hệ thống sẵn sàng đăng nhập.");
+}
 });
 </script>
 </body>
